@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quiz — Plan de rencontre (1 semaine sur 2)</title>
+  <meta name="color-scheme" content="light dark" />
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --card: #121317;
+      --text: #e8eaed;
+      --muted: #a4a7ae;
+      --green: #19c37d;
+      --amber: #f5a524;
+      --red: #ef4444;
+      --ring: #60a5fa;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f6f7f9;
+        --card: #ffffff;
+        --text: #0b0c10;
+        --muted: #4b5563;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      background: var(--bg); color: var(--text); line-height: 1.5;
+      display: grid; min-height: 100dvh; place-items: center; padding: 24px;
+    }
+    .wrap {
+      width: 100%; max-width: 720px;
+    }
+    .card {
+      background: var(--card); border-radius: 16px; padding: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+      border: 1px solid rgba(255,255,255,.06);
+    }
+    h1 { margin: 0 0 8px; font-size: clamp(20px, 3.6vw, 28px); }
+    p.lead { margin: 0 0 20px; color: var(--muted) }
+    .q {
+      font-weight: 600; font-size: clamp(18px, 3.2vw, 22px);
+      margin: 12px 0 12px;
+    }
+    .opts { display: grid; gap: 10px; margin: 12px 0 8px; }
+    label.opt {
+      display: grid; grid-template-columns: 24px 1fr; align-items: start; gap: 12px;
+      padding: 14px; border: 1px solid rgba(255,255,255,.12); border-radius: 12px; cursor: pointer;
+    }
+    input[type="radio"] { accent-color: var(--ring); width: 18px; height: 18px; margin-top: 2px; }
+    .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    button {
+      border: 0; padding: 12px 14px; border-radius: 12px; font-weight: 600; cursor: pointer;
+      background: #1f6feb; color: white;
+    }
+    button.secondary { background: #2d333b; color: var(--text); }
+    button.ghost { background: transparent; border: 1px solid rgba(255,255,255,.18); }
+    .res {
+      margin-top: 18px; padding: 14px; border-radius: 12px;
+      border: 1px dashed rgba(255,255,255,.2); background: rgba(255,255,255,.04);
+      display: none;
+    }
+    .badge {
+      font-size: 12px; padding: 4px 8px; border-radius: 999px; font-weight: 700; letter-spacing: .02em;
+      display: inline-block; vertical-align: middle;
+    }
+    .yes { color: #063; background: color-mix(in oklab, var(--green) 20%, transparent); border: 1px solid var(--green); }
+    .maybe { color: #7a4a00; background: color-mix(in oklab, var(--amber) 20%, transparent); border: 1px solid var(--amber); }
+    .no { color: #7a0010; background: color-mix(in oklab, var(--red) 20%, transparent); border: 1px solid var(--red); }
+    .muted { color: var(--muted); font-size: 13px; }
+    footer { margin-top: 14px; color: var(--muted); font-size: 12px; text-align: center; }
+    .hr { height: 1px; background: rgba(255,255,255,.08); margin: 14px 0; }
+    .row { display: grid; gap: 8px; grid-template-columns: 1fr; }
+    @media (min-width: 560px) { .row { grid-template-columns: 1fr auto auto; align-items: center; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="card">
+      <h1>Quiz — Plan de rencontre (1 semaine sur 2)</h1>
+      <p class="lead">Un clic. Pas d'échappatoire de « zone grise » 😉</p>
+
+      <div class="q">Est-ce que le plan de se voir en semaine, une semaine sur deux, le <strong>mercredi ou le jeudi</strong>, est confirmé&nbsp;?</div>
+
+      <form id="quiz">
+        <div class="opts">
+          <label class="opt">
+            <input type="radio" name="choice" value="A" />
+            <span><strong>A — C’est confirmé, on essaie ça.</strong></span>
+          </label>
+          <label class="opt">
+            <input type="radio" name="choice" value="B" />
+            <span><strong>B — Gris</strong> — encore une zone grise que personne veut.</span>
+          </label>
+          <label class="opt">
+            <input type="radio" name="choice" value="C" />
+            <span><strong>C — Non</strong> — je vois pas de possibilités là-dedans.</span>
+          </label>
+        </div>
+
+        <div class="btns">
+          <button type="submit">Valider</button>
+          <button type="button" class="secondary" id="reset">Réinitialiser</button>
+          <button type="button" class="ghost" id="share">Partager / Copier</button>
+        </div>
+      </form>
+
+      <div class="res" id="result"></div>
+      <footer>© Toi & ton bon sens — <span id="stamp" class="muted"></span></footer>
+    </div>
+  </main>
+
+  <script>
+    // Util: formater un résumé partageable
+    function summaryText(label, detail) {
+      return [
+        "Quiz — Plan de rencontre (1 semaine sur 2)",
+        "Question : Est-ce que le plan de se voir en semaine (mercredi ou jeudi) est confirmé ?",
+        `Réponse : ${label}${detail ? " — " + detail : ""}`,
+        `Horodatage : ${new Date().toLocaleString()}`
+      ].join("\n");
+    }
+
+    const form = document.getElementById('quiz');
+    const result = document.getElementById('result');
+    const resetBtn = document.getElementById('reset');
+    const shareBtn = document.getElementById('share');
+    const stamp = document.getElementById('stamp');
+
+    // Afficher un petit timestamp
+    stamp.textContent = new Date().toLocaleString();
+
+    // Charger un choix pré-rempli via ?c=A|B|C si besoin
+    const urlC = new URLSearchParams(location.search).get('c');
+    if (urlC && ['A','B','C'].includes(urlC.toUpperCase())) {
+      const el = document.querySelector(`input[name="choice"][value="${urlC.toUpperCase()}"]`);
+      if (el) el.checked = true;
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const choice = new FormData(form).get('choice');
+      if (!choice) {
+        result.style.display = 'block';
+        result.className = 'res';
+        result.innerHTML = 'Choisis une option avant de valider.';
+        return;
+      }
+
+      let label = '', detail = '', badge = '', cls = '';
+      if (choice === 'A') {
+        label = 'Oui';
+        detail = 'C’est confirmé, on essaie ça.';
+        badge = 'OUI';
+        cls = 'yes';
+      } else if (choice === 'B') {
+        label = 'Gris';
+        detail = 'Encore une zone grise que personne veut.';
+        badge = 'GRIS';
+        cls = 'maybe';
+      } else {
+        label = 'Non';
+        detail = 'Je vois pas de possibilités là-dedans.';
+        badge = 'NON';
+        cls = 'no';
+      }
+
+      result.style.display = 'block';
+      result.className = 'res ' + cls;
+      result.innerHTML = `
+        <div class="row">
+          <div><span class="badge ${cls}">${badge}</span> <strong>${label}</strong></div>
+          <div>${detail}</div>
+          <div class="muted">${new Date().toLocaleString()}</div>
+        </div>
+        <div class="hr"></div>
+        <div class="muted">Astuce : clique “Partager / Copier” pour envoyer la réponse.</div>
+      `;
+
+      // Mémoriser dans l'URL (facultatif)
+      const qp = new URLSearchParams(location.search);
+      qp.set('c', choice);
+      history.replaceState(null, '', `${location.pathname}?${qp.toString()}`);
+    });
+
+    resetBtn.addEventListener('click', () => {
+      form.reset();
+      result.style.display = 'none';
+      result.className = 'res';
+      result.textContent = '';
+      const qp = new URLSearchParams(location.search);
+      qp.delete('c');
+      history.replaceState(null, '', `${location.pathname}?${qp.toString()}`);
+    });
+
+    shareBtn.addEventListener('click', async () => {
+      const choice = new FormData(form).get('choice');
+      if (!choice) {
+        alert('Choisis une option d’abord.');
+        return;
+      }
+
+      let label = '', detail = '';
+      if (choice === 'A') { label = 'Oui'; detail = 'C’est confirmé, on essaie ça.'; }
+      else if (choice === 'B') { label = 'Gris'; detail = 'Encore une zone grise que personne veut.'; }
+      else { label = 'Non'; detail = 'Je vois pas de possibilités là-dedans.'; }
+
+      const text = summaryText(label, detail);
+
+      // Web Share API si dispo
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: 'Plan de rencontre', text });
+          return;
+        }
+      } catch (_) { /* ignore */ }
+
+      // Fallback: copier
+      try {
+        await navigator.clipboard.writeText(text);
+        shareBtn.textContent = 'Copié ✅';
+        setTimeout(() => (shareBtn.textContent = 'Partager / Copier'), 1200);
+      } catch {
+        // Dernier recours
+        prompt('Copie ce texte :', text);
+      }
+    });
+  </script>
+</body>
+</html>
